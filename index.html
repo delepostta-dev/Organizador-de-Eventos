@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modo Evento</title>
+<meta name="claude:search" content="Planificador gratuito para organizar una semana con asados, cenas, fiestas y comidas sociales sin perder el progreso. Marcás en qué días tenés eventos y arma un plan para el día anterior, el día del evento y el día después, con reglas para la mesa, movimiento y la evidencia científica detrás de cada acción. Estilo guía práctica de entrenador, en negro, blanco y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAFAF7,#121212);--panel:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#F2F0EA);--mut:light-dark(#6B6860,#B8B4AA);--line:light-dark(#E6E3DA,#2e2e2e);--soft:light-dark(#F3F1EA,#232323);--y:#EEB625}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,4vw,40px);margin-bottom:10px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 10px}
+.lead{color:var(--mut);max-width:66ch;margin-bottom:22px}
+/* hero */
+.hero{background:#141414;color:#FAFAF7}
+.brand{display:flex;align-items:center;gap:10px;font-size:14px;color:#B8B4AA;margin-bottom:22px}
+.brand b{color:#FAFAF7;font-weight:600}
+.hero h1{font-size:clamp(34px,5.5vw,54px);max-width:16ch;margin-bottom:12px}
+.hero .lead{color:#B8B4AA;margin-bottom:26px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:760px}
+.steps div{border-top:3px solid var(--y);padding-top:8px;font-size:14px;color:#B8B4AA}
+.steps strong{display:block;color:#FAFAF7;font-weight:600;font-size:15px}
+/* planner */
+.planner{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,28px);margin-top:-8px}
+.wk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.wk h3{margin:0 auto 0 0;font-size:20px}
+.nav{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:44px;min-height:44px;font-size:18px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 4px;min-height:84px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.day small{font-size:13px;color:var(--mut)}
+.day b{font-size:22px;font-weight:600}
+.day i{font-style:normal;font-size:12px;line-height:1.2;color:var(--mut)}
+.day.on{background:#141414;color:#FAFAF7;border-color:#141414}
+.day.on small,.day.on i{color:var(--y)}
+.day.pre,.day.post{border-color:var(--y)}
+.day.today b{text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:4px}
+:root[data-theme=dark] .day.on,.day.on{box-shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .day.on{background:var(--y);color:#141414;border-color:var(--y)}:root:not([data-theme=light]) .day.on small,:root:not([data-theme=light]) .day.on i{color:#141414}}
+:root[data-theme=dark] .day.on{background:var(--y);color:#141414;border-color:var(--y)}
+:root[data-theme=dark] .day.on small,:root[data-theme=dark] .day.on i{color:#141414}
+.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft);font-size:15px}
+.verdict b{font-weight:600}
+.ev{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.evhead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.evhead h3{margin:0 auto 0 0;font-size:22px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.del{border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px;font-size:14px}
+.pick{margin:0 0 16px}
+.pick p{font-size:14px;color:var(--mut);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#141414}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.col.main{background:#141414;color:#FAFAF7;border-color:#141414}
+.col h4{margin:0 0 2px;font-size:16px;font-weight:600}
+.col .when{font-size:13px;color:var(--mut);margin-bottom:10px}
+.col.main .when{color:var(--y)}
+.col ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.col li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.45}
+.col li input{width:18px;height:18px;margin:2px 0 0;accent-color:#EEB625}
+.col li em{font-style:normal;font-weight:600}
+.col.main li span{color:#ECEAE3}
+.empty{padding:24px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px;margin-top:18px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+.btn{border:1px solid #141414;background:#141414;color:#FAFAF7;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:500;font-size:15px}
+.btn.g{background:transparent;color:var(--ink);border-color:var(--line)}
+.ok{font-size:14px;color:var(--mut)}
+.sample{font-size:13px;color:var(--mut);margin:0 0 12px}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.rule .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--y);color:#141414;font-weight:600;margin-bottom:10px}
+.rule p{font-size:15px;color:var(--mut);margin:0}
+/* scale */
+.dark{background:#141414;color:#FAFAF7}
+.dark .lead{color:#B8B4AA}
+.scale{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.bars{display:grid;gap:12px}
+.bar{display:grid;gap:4px}
+.bar span{font-size:14px;color:#B8B4AA}
+.bar div{height:34px;border-radius:8px;background:#2a2a2a;position:relative;overflow:hidden}
+.bar div i{position:absolute;inset:0 auto 0 0;background:#B8B4AA;border-radius:8px}
+.bar.fat div i{background:var(--y)}
+.big{font-size:clamp(40px,7vw,72px);font-weight:600;color:var(--y);line-height:1}
+/* evidence */
+.evi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column}
+.card p{font-size:15px;margin-bottom:10px}
+.card .src{font-size:13px;color:var(--mut);margin-top:auto;margin-bottom:0}
+.card .use{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 12px}
+/* phrases */
+.phr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.phr blockquote{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:16px}
+.phr blockquote small{display:block;color:var(--mut);font-size:13px;margin-bottom:6px}
+/* cta */
+.cta{background:var(--y);color:#141414}
+.cta h2{max-width:22ch}
+.cta p{max-width:60ch}
+.word{display:inline-block;background:#141414;color:#FAFAF7;font-weight:600;padding:4px 14px;border-radius:8px;letter-spacing:.02em}
+footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mut)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.col.main{order:-1}.scale{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.days{gap:4px}.day{padding:8px 2px;min-height:76px}.day b{font-size:18px}.day i{font-size:11px}}
+@media print{.hero,.acts,.wk .nav,.cta,footer{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="12" width="5" height="16" rx="1.5" fill="#FAFAF7"/><rect x="8" y="9" width="5" height="22" rx="1.5" fill="#FAFAF7"/><rect x="27" y="9" width="5" height="22" rx="1.5" fill="#FAFAF7"/><rect x="33" y="12" width="5" height="16" rx="1.5" fill="#FAFAF7"/><polyline points="13,20 17,20 19,14 22,26 24,20 27,20" fill="none" stroke="#EEB625" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span><b>Juanma Solís</b> · Coaching online</span>
+    </div>
+    <h1>Modo Evento: disfrutá el asado sin tirar abajo tu semana</h1>
+    <p class="lead">Diciembre no se arruina por una comida. Se arruina por no tener plan y por el "ya fue, arranco en enero". Marcá tus eventos de la semana y te armo qué hacer el día antes, el día del evento y el día después.</p>
+    <div class="steps">
+      <div><strong>1. Marcá los días</strong>Tocá cada día que tengas un asado, una cena o una despedida.</div>
+      <div><strong>2. Elegí tus 2 de 3</strong>Alcohol, postre o extras: dos se disfrutan, uno se deja.</div>
+      <div><strong>3. Seguí el plan</strong>Tildá cada acción. Copialo y guardalo en el celu.</div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="plan">
+  <div class="in planner">
+    <div class="wk">
+      <h3 id="wkTitle">Tu semana</h3>
+      <button class="nav" id="prev" aria-label="Semana anterior">‹</button>
+      <button class="nav" id="next" aria-label="Semana siguiente">›</button>
+    </div>
+    <div class="days" id="days"></div>
+    <p class="hint">Tocá un día para marcar o editar un evento. Los días con borde amarillo son "antes" y "después" de un evento.</p>
+    <div id="verdict"></div>
+    <div id="events"></div>
+    <div class="acts">
+      <button class="btn" id="copy">Copiar mi plan</button>
+      <button class="btn g" id="reset">Borrar la semana</button>
+      <span class="ok" id="ok" role="status"></span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="reglas">
+  <div class="in">
+    <h2>Las 6 reglas de la mesa</h2>
+    <p class="lead">No son prohibiciones. Son decisiones que tomás antes de sentarte, para no tener que tomarlas con hambre, con una copa encima y la tía ofreciéndote otra porción.</p>
+    <div class="rules">
+      <div class="rule"><span class="n">1</span><h3>Nunca llegues con hambre</h3><p>Saltear comidas "para ahorrar" hace que llegues con un hambre que no negocia. Comé normal y con proteína durante el día, y un snack proteico 1 a 2 horas antes.</p></div>
+      <div class="rule"><span class="n">2</span><h3>Primer plato: verdura y proteína</h3><p>Arrancá por la ensalada y la carne. El pan, la picada y las papas van después, cuando ya bajó el hambre fuerte.</p></div>
+      <div class="rule"><span class="n">3</span><h3>Tus 2 de 3</h3><p>Alcohol, postre o extras (pan, picada, segundo plato). Elegí dos y disfrutalos de verdad. El tercero lo dejás para otro día.</p></div>
+      <div class="rule"><span class="n">4</span><h3>Calorías que no se mastican, no se sienten</h3><p>Gaseosas, jugos y tragos dulces suman mucho y no sacian nada. Agua, soda o versiones sin azúcar. Si tomás alcohol, cada copa va con un vaso de agua al lado.</p></div>
+      <div class="rule"><span class="n">5</span><h3>Un plato servido, y 15 minutos antes de repetir</h3><p>Serví el plato entero de una vez y alejate de la mesa de la picada. Si a los 15 minutos seguís con hambre, repetí sin culpa.</p></div>
+      <div class="rule"><span class="n">6</span><h3>Moverte después de comer</h3><p>Una caminata de 10 a 15 minutos después, o simplemente estar de pie levantando la mesa. Sumá 10.000 a 12.000 pasos ese día.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="balanza">
+  <div class="in scale">
+    <div>
+      <h2>Lo que la balanza no te dice el día después</h2>
+      <p class="lead">Después de un asado es normal que la balanza marque 1 o 2 kg más. No es grasa. Es comida que todavía está en tu intestino, agua retenida por la sal y agua que se guarda junto con los carbohidratos. En 2 o 3 días de comer normal, baja sola.</p>
+      <p style="color:#B8B4AA">Para sumar 1 kg de grasa real hace falta comer unas 7.000 kcal por encima de lo que gastás (aprox.). Una comida grande no llega a eso. Lo que sí suma es repetir "ya fue" todos los días hasta enero.</p>
+    </div>
+    <div>
+      <div class="bars" aria-label="De qué está hecho el peso extra del día después (ilustrativo)">
+        <div class="bar"><span>Comida en tránsito</span><div><i style="width:80%"></i></div></div>
+        <div class="bar"><span>Agua por la sal</span><div><i style="width:65%"></i></div></div>
+        <div class="bar"><span>Agua guardada con los carbohidratos</span><div><i style="width:55%"></i></div></div>
+        <div class="bar fat"><span>Grasa real</span><div><i style="width:8%"></i></div></div>
+      </div>
+      <p style="font-size:13px;color:#B8B4AA;margin-top:12px">Gráfico ilustrativo: las proporciones cambian según la persona y la comida.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ciencia">
+  <div class="in">
+    <h2>Por qué esto funciona</h2>
+    <p class="lead">Cada acción del plan tiene un motivo. Estos son los estudios detrás, explicados en simple.</p>
+    <div class="evi" id="evi"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)" id="frases">
+  <div class="in">
+    <h2>Frases para decir que no sin quedar mal</h2>
+    <p class="lead">La presión social es el obstáculo más real de diciembre. Tené la respuesta preparada.</p>
+    <div class="phr">
+      <blockquote><small>Te ofrecen otra porción</small>"Estaba buenísimo, en serio. Ahora estoy lleno, después me paso un poco para llevar."</blockquote>
+      <blockquote><small>Te sirven otro vino</small>"Voy con agua un rato y después sigo, así llego entero al brindis."</blockquote>
+      <blockquote><small>"¿Estás a dieta?"</small>"No, estoy disfrutando lo que más me gusta. El postre de tu vieja no me lo pierdo."</blockquote>
+      <blockquote><small>Insisten con la picada</small>"Me reservo para el asado, que es lo que vine a comer."</blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="band cta" id="contacto">
+  <div class="in">
+    <h2>¿Querés que armemos tu plan de diciembre juntos?</h2>
+    <p>Este planificador es una muestra de cómo trabajo: entrenamiento inteligente, nutrición flexible y un plan que se adapta a tu vida real, no al revés. Si querés llegar a enero mejor de lo que arrancaste diciembre, escribime por mensaje directo la palabra</p>
+    <p><span class="word">DICIEMBRE</span></p>
+    <p>y te cuento cómo lo adaptaríamos a tus horarios, tus eventos y tu entrenamiento.</p>
+  </div>
+</section>
+</main>
+
+<footer>Juanma Solís · Coaching online. Esta guía es educativa y no reemplaza la indicación de un profesional de la salud.</footer>
+
+<script>
+{
+const TYPES={
+ asado:{n:'Asado',mesa:['Arrancá por ensalada y carne. Priorizá cortes magros (lomo, colita de cuadril, peceto, pollo).','Chorizo, morcilla y pan: elegí uno, no los tres.','Comé sentado y con el plato servido, lejos de la parrilla "para picar".']},
+ pizza:{n:'Pizza o hamburguesas',mesa:['Decidí antes cuántas porciones vas a comer (2 o 3) y serví todas juntas.','Si hay ensalada o algo con proteína, empezá por ahí.','Papas fritas: compartidas, no un plato entero para vos.']},
+ resto:{n:'Cena en restaurante',mesa:['Pedí un plato principal con proteína y guarnición de verduras.','La panera: decidí si la querés o pedí que no la traigan.','Postre: si va, compartido con alguien.']},
+ fiesta:{n:'Fiesta o after office con alcohol',mesa:['Llegá comido: una comida con proteína antes de salir.','Decidí antes cuántos tragos vas a tomar y alterná cada uno con un vaso de agua.','Tragos con gaseosa: pedilos con versión sin azúcar (zero o light).','No te quedes parado al lado de la picada: servite un plato y alejate.']},
+ familiar:{n:'Comida familiar larga (Navidad, Año Nuevo)',mesa:['Serví un plato completo de una vez. Esperá 15 minutos antes de repetir.','De las entradas, elegí las 2 que más te gustan.','Postres: probá el que más te gusta, no un poco de todos.','Entre plato y postre, levantate, ayudá a levantar la mesa o salí a caminar un rato.']}
+};
+const PICK={alc:'Alcohol',pos:'Postre',ext:'Extras (pan, picada, repetir)'};
+const DN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DL=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const EVI=[
+ ['Planificar con "si pasa X, hago Y" duplica tus chances','Armar planes concretos del tipo "si me ofrecen otra copa, pido agua" tiene un efecto entre medio y grande sobre cumplir objetivos. Es la base de este planificador.','Usalo: definí tus 2 de 3 antes de llegar.','Gollwitzer y Sheeran, 2006. Metaanálisis de 94 estudios sobre intenciones de implementación.'],
+ ['La proteína es lo que más sacia por caloría','Las comidas altas en proteína aumentan la saciedad y ayudan a comer menos en las comidas siguientes. Por eso las comidas previas al evento giran alrededor de la proteína.','Usalo: 25 a 40 g de proteína en cada comida del día del evento.','Leidy y col., 2015, American Journal of Clinical Nutrition.'],
+ ['Empezar por la ensalada baja lo que comés en total','Comer primero una ensalada grande y baja en calorías redujo alrededor de un 12% las calorías totales de la comida.','Usalo: primer plato, verdura y carne.','Rolls, Roe y Meengs, 2004, Journal of the American Dietetic Association.'],
+ ['El alcohol hace que comas más','Además de sus propias calorías (7 kcal por gramo), tomar alcohol antes o durante la comida aumenta lo que se come.','Usalo: si tomás, alterná con agua y elegilo como uno de tus 2 de 3.','Kwok y col., 2019, British Journal of Nutrition. Revisión sistemática y metaanálisis.'],
+ ['Las calorías líquidas no se compensan','Cuando las calorías vienen en bebida, el cuerpo no las registra igual: no comés menos después. Con la misma cantidad en comida sólida, sí.','Usalo: agua, soda o versiones sin azúcar con la comida.','DiMeglio y Mattes, 2000, International Journal of Obesity.'],
+ ['Caminar unos minutos después de comer ya sirve','Incluso 2 a 5 minutos de caminata liviana después de comer bajan la subida de glucosa comparado con quedarse sentado.','Usalo: caminata de 10 a 15 minutos después del evento.','Buffey y col., 2022, Sports Medicine. Revisión sistemática y metaanálisis.'],
+ ['Pesarte en las fiestas evita la subida','En un ensayo en Navidad, el grupo que se pesó seguido y tuvo información práctica no subió de peso. El grupo control subió unos 400 gramos.','Usalo: pesate en ayunas, mirá la tendencia de la semana, no un día.','Mason y col., 2018, BMJ. Ensayo controlado aleatorizado.'],
+ ['Dormir poco te hace comer más al día siguiente','Dormir menos de lo habitual se asoció con comer unas 385 kcal más al día siguiente.','Usalo: protegé tus horas de sueño el día antes y el día después.','Al Khatib y col., 2017, European Journal of Clinical Nutrition. Metaanálisis.'],
+ ['Comer más lento, comer menos','Comer más despacio reduce la cantidad que se come en esa comida.','Usalo: apoyá los cubiertos entre bocado y bocado, conversá.','Robinson y col., 2014, American Journal of Clinical Nutrition. Revisión sistemática.']
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=new Date();today.setHours(0,0,0,0);
+const monday=d=>add(d,-((d.getDay()+6)%7));
+let S={off:0,ev:{},done:{}};
+const save=()=>{try{localStorage.setItem('modoEvento',JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem('modoEvento'));if(v&&v.ev)return v}catch(e){}return null};
+
+function seed(){const m=monday(today);S.ev[key(add(m,2))]={t:'fiesta',m:'cena',p:['alc','ext']};S.ev[key(add(m,5))]={t:'asado',m:'almuerzo',p:['ext','pos']};S.sample=true}
+
+function plan(k,e){
+ const d=new Date(k+'T00:00:00');const wd=(d.getDay()+6)%7;
+ const prevK=key(add(d,-1)),nextK=key(add(d,1));
+ const prevEv=S.ev[prevK],nextEv=S.ev[nextK];
+ const p=e.p||[];
+ const before=[
+  ['Decidí tus 2 de 3 para este evento','(ya lo hiciste arriba: '+(p.length?p.map(x=>PICK[x].split(' (')[0].toLowerCase()).join(' y '):'todavía no elegiste')+').'],
+  ['Entrená si te toca','Mejor hoy o mañana que "compensar" después.'],
+  ['Dormí 7 horas o más','Dormir poco te hace comer más al día siguiente.'],
+  ['Dejá lista la proteína de mañana','Huevos, pollo, yogur o atún: que lo fácil sea lo correcto.']
+ ];
+ if(prevEv)before.unshift(['Hoy también tenés evento','Aplicá el plan de ese día y no te castigues: mañana es otro evento.']);
+ const day=[];
+ if(e.m==='cena'){
+  day.push(['Desayuno con proteína y fibra','Ej.: 2 o 3 huevos con pan integral y fruta, o yogur con avena y frutos rojos.']);
+  day.push(['Almuerzo: mitad del plato verdura, un cuarto proteína','Ej.: pollo con ensalada grande y una porción chica de arroz o papa.']);
+  day.push(['Snack 1 a 2 h antes de salir','Ej.: yogur proteico o queso con una fruta. Llegar sin hambre es la regla 1.']);
+ }else{
+  day.push(['Desayuno con proteína y fibra','Ej.: huevos, yogur o queso, más fruta y avena. Nada de llegar en ayunas.']);
+  day.push(['Si el almuerzo es tarde, snack proteico','Ej.: un yogur o un puñado de frutos secos con fruta a media mañana.']);
+ }
+ day.push(['Medio litro de agua antes de salir','Y agua en la mesa toda la noche.']);
+ day.push(['En la mesa', TYPES[e.t].mesa.join(' ')]);
+ day.push(['Tus 2 de 3', p.length===2?'Disfrutás: '+p.map(x=>PICK[x].split(' (')[0].toLowerCase()).join(' y ')+'. Dejás: '+Object.keys(PICK).filter(x=>!p.includes(x)).map(x=>PICK[x].split(' (')[0].toLowerCase())[0]+'.':'Elegí dos opciones arriba para completar este punto.']);
+ day.push(['Sin bebidas azucaradas','Agua, soda o versión sin azúcar.'+(p.includes('alc')?' Cada copa, con un vaso de agua al lado.':' Hoy no va alcohol.')]);
+ day.push(['10.000 a 12.000 pasos','Sumalos durante el día: caminá a donde puedas, llamadas caminando.']);
+ day.push(['Caminata de 10 a 15 min después de comer', e.m==='cena'?'Volvé caminando, sacá al perro o caminá un rato al llegar.':'Salí a caminar después del almuerzo o ayudá a levantar la mesa.']);
+ if(e.m==='almuerzo')day.push(['Cena liviana, no castigo','Proteína y verduras. Ej.: omelette con ensalada o pollo con verduras.']);
+ const after=[
+  ['Volvé a tu rutina normal, sin compensar','Nada de ayunar ni hacer 2 horas de cardio "para quemar". Comida normal, con proteína.'],
+  ['Entrená o caminá','Si te toca entrenar, entrená. Si no, una caminata de 30 a 45 minutos.'],
+  ['Mucha agua y comida con poca sal','Ayuda a soltar el agua retenida.'],
+  ['La balanza miente hoy','Si te pesás, ignorá la subida: mirá la tendencia en 3 días.']
+ ];
+ if(nextEv)after.unshift(['Mañana también tenés evento','Mañana aplicás ese plan. Hoy, solo la primera comida en modo normal y proteína alta.']);
+ const L=DL[wd];
+ return {L,before,day,after};
+}
+
+function li(arr,id){return arr.map(([t,s],i)=>{const c=id+'-'+i;return `<li><input type="checkbox" id="${c}" data-c="${c}" ${S.done[c]?'checked':''} aria-label="${esc(t)}"><span><em>${esc(t)}.</em> ${esc(s)}</span></li>`}).join('')}
+
+function render(){
+ const m=add(monday(today),S.off*7);
+ const end=add(m,6);
+ const fmt=d=>d.getDate()+'/'+(d.getMonth()+1);
+ $('wkTitle').textContent='Semana del '+fmt(m)+' al '+fmt(end);
+ const ks=[...Array(7)].map((_,i)=>key(add(m,i)));
+ const near=new Set();ks.forEach(k=>{if(S.ev[k]){const d=new Date(k+'T00:00:00');near.add(key(add(d,-1)));near.add(key(add(d,1)))}});
+ $('days').innerHTML=ks.map((k,i)=>{const e=S.ev[k];const d=add(m,i);const c=['day',e?'on':'',!e&&near.has(k)?'pre':'',key(today)===k?'today':''].join(' ');
+  return `<button class="${c}" data-k="${k}" aria-pressed="${!!e}"><small>${DN[i]}</small><b>${d.getDate()}</b><i>${e?esc(TYPES[e.t].n.split(' ')[0]):(near.has(k)?'antes / después':'')}</i></button>`}).join('');
+ const evs=ks.filter(k=>S.ev[k]);
+ let v='';
+ if(evs.length===0)v='';
+ else if(evs.length<=2)v=`<b>${evs.length} evento${evs.length>1?'s':''} esta semana: totalmente manejable.</b> El resto de los días, tu rutina normal. Una semana se define por lo que hacés 5 días, no por 1 o 2 comidas.`;
+ else v=`<b>${evs.length} eventos esta semana.</b> No todos valen lo mismo. Elegí 1 o 2 para disfrutar a full y en el resto aplicá el modo tranqui: proteína, agua y un solo "extra". Y no saltees entrenamientos: esta semana valen doble.`;
+ $('verdict').innerHTML=v?`<div class="verdict">${v}</div>`:'';
+ const sample=S.sample?'<p class="sample">Ejemplo cargado para que veas cómo funciona. Tocá los días para cambiarlo por tus eventos.</p>':'';
+ $('events').innerHTML=evs.length?sample+evs.map(k=>{const e=S.ev[k];const P=plan(k,e);const d=new Date(k+'T00:00:00');
+  return `<div class="ev" data-ev="${k}">
+   <div class="evhead"><h3>${esc(P.L[0].toUpperCase()+P.L.slice(1))} ${d.getDate()}</h3>
+    <label class="f">Tipo de evento<select data-f="t" data-k="${k}" id="t-${k}">${Object.entries(TYPES).map(([id,t])=>`<option value="${id}" ${id===e.t?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>
+    <label class="f">Momento<select data-f="m" data-k="${k}" id="m-${k}"><option value="almuerzo" ${e.m==='almuerzo'?'selected':''}>Almuerzo</option><option value="cena" ${e.m==='cena'?'selected':''}>Cena</option></select></label>
+    <button class="del" data-del="${k}">Quitar evento</button></div>
+   <div class="pick"><p>Tus 2 de 3: ¿qué vas a disfrutar en este evento?</p><div class="chips">${Object.entries(PICK).map(([id,n])=>`<button class="chip" data-pk="${id}" data-k="${k}" aria-pressed="${(e.p||[]).includes(id)}">${esc(n)}</button>`).join('')}</div></div>
+   <div class="cols">
+    <div class="col"><h4>El día antes</h4><div class="when">Preparar el terreno</div><ul>${li(P.before,k+'-a')}</ul></div>
+    <div class="col main"><h4>El día del evento</h4><div class="when">${esc(TYPES[e.t].n)} · ${e.m}</div><ul>${li(P.day,k+'-d')}</ul></div>
+    <div class="col"><h4>El día después</h4><div class="when">Volver sin castigo</div><ul>${li(P.after,k+'-p')}</ul></div>
+   </div></div>`}).join(''):'<div class="empty">Todavía no marcaste eventos esta semana. Tocá el día del asado, la cena o la despedida.</div>';
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+
+function text(){
+ const m=add(monday(today),S.off*7);const ks=[...Array(7)].map((_,i)=>key(add(m,i))).filter(k=>S.ev[k]);
+ if(!ks.length)return 'Modo Evento: no tengo eventos marcados esta semana.';
+ return 'MODO EVENTO · Mi plan\n\n'+ks.map(k=>{const e=S.ev[k];const P=plan(k,e);const d=new Date(k+'T00:00:00');
+  const f=a=>a.map(([t,s])=>'- '+t+': '+s).join('\n');
+  return `${P.L.toUpperCase()} ${d.getDate()} · ${TYPES[e.t].n} (${e.m})\n\nDía antes:\n${f(P.before)}\n\nDía del evento:\n${f(P.day)}\n\nDía después:\n${f(P.after)}`}).join('\n\n———\n\n')+'\n\nPlan armado con Modo Evento · Juanma Solís, coaching online';
+}
+
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button');if(!t)return;
+ if(t.dataset.k&&t.classList.contains('day')){const k=t.dataset.k;if(S.sample){S.ev={};S.done={};S.sample=false}
+  if(!S.ev[k])S.ev[k]={t:'asado',m:'cena',p:[]};
+  save();render();const el=document.querySelector(`[data-ev="${k}"]`);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+ if(t.dataset.del){delete S.ev[t.dataset.del];S.sample=false;save();render();return}
+ if(t.dataset.pk){const e=S.ev[t.dataset.k];e.p=e.p||[];const id=t.dataset.pk;
+  if(e.p.includes(id))e.p=e.p.filter(x=>x!==id);else{e.p.push(id);if(e.p.length>2)e.p.shift()}
+  S.sample=false;save();render();return}
+ if(t.id==='prev'){S.off--;save();render()}
+ if(t.id==='next'){S.off++;save();render()}
+ if(t.id==='reset'){const m=add(monday(today),S.off*7);for(let i=0;i<7;i++)delete S.ev[key(add(m,i))];S.done={};S.sample=false;save();render()}
+ if(t.id==='copy'){const s=text();const ok=$('ok');
+  try{navigator.clipboard.writeText(s).then(()=>{ok.textContent='Plan copiado. Pegalo en tus notas o en WhatsApp.'},()=>{ok.textContent='No se pudo copiar automáticamente.'})}catch(e){ok.textContent='No se pudo copiar automáticamente.'}}
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target;
+ if(t.dataset.f){S.ev[t.dataset.k][t.dataset.f]=t.value;S.sample=false;save();render();return}
+ if(t.dataset.c){S.done[t.dataset.c]=t.checked;save();window.claude?.hot?.snapshot?.(()=>S)}
+});
+
+$('evi').innerHTML=EVI.map(([h,p,u,s])=>`<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="use">${esc(u)}</p><p class="src">${esc(s)}</p></div>`).join('');
+
+const start=d=>{const v=(d&&d.ev)?d:load();if(v){S=Object.assign({off:0,ev:{},done:{}},v)}else seed();render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
